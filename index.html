@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voter Roll Search — Rajajinagar 2002</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --panel:#fff; --ink:#12151a; --muted:#697386; --line:#e3e7ee;
+    --accent:#2f6fed; --accent-soft:#e8f0fe; --chip:#f0f2f6; --hit:#fff3c4;
+    --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 16px rgba(16,24,40,.05);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0e1116; --panel:#161a21; --ink:#e8ebf0; --muted:#98a2b3; --line:#252b35;
+      --accent:#6f9bff; --accent-soft:#1b2740; --chip:#1e242e; --hit:#4a3f14;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.3);
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  header{padding:22px 20px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+  .wrap{max-width:1080px;margin:0 auto}
+  h1{margin:0;font-size:19px;font-weight:650;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:13px;margin-top:3px}
+  .searchbar{position:relative;margin-top:16px}
+  .searchbar input{width:100%;padding:13px 15px 13px 42px;font-size:16px;
+    border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);outline:none}
+  .searchbar input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .searchbar svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;fill:var(--muted)}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  select,.mini{padding:7px 10px;font-size:13px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+  .mini{width:82px}
+  .lbl{font-size:12px;color:var(--muted);margin-right:-4px}
+  button.reset{border:0;background:none;color:var(--accent);cursor:pointer;font-size:13px}
+  main{max-width:1080px;margin:0 auto;padding:18px 20px 60px}
+  .count{font-size:13px;color:var(--muted);margin-bottom:10px}
+  .count b{color:var(--ink)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-bottom:9px;
+    box-shadow:var(--shadow);cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start}
+  .card:hover{border-color:var(--accent)}
+  .nm{font-weight:600;font-size:16px}
+  .nm .kn{font-weight:400;color:var(--muted);font-size:14px;margin-left:8px}
+  .meta{color:var(--muted);font-size:13px;margin-top:3px}
+  .meta b{color:var(--ink);font-weight:500}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .tag{background:var(--chip);border-radius:999px;padding:3px 9px;font-size:12px;color:var(--muted);white-space:nowrap}
+  mark{background:var(--hit);color:inherit;border-radius:3px;padding:0 1px}
+  .empty{text-align:center;padding:50px 20px;color:var(--muted)}
+  .banner{max-width:1080px;margin:16px auto;padding:14px 18px;border-radius:10px;background:var(--accent-soft);
+    color:var(--ink);font-size:14px}
+  .banner.err{background:#fdecea;color:#8a1c1c}
+  @media (prefers-color-scheme:dark){.banner.err{background:#3a1c1c;color:#f3b0b0}}
+  dialog{border:0;border-radius:14px;padding:0;max-width:640px;width:calc(100% - 32px);background:var(--panel);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  dialog::backdrop{background:rgba(8,10,14,.55)}
+  .dh{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .dh h2{margin:0;font-size:16px}.dh span{color:var(--muted);font-size:13px}
+  .x{border:0;background:var(--chip);color:var(--ink);width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:15px;line-height:1}
+  .db{padding:6px 18px 18px;max-height:65vh;overflow:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;color:var(--muted);font-weight:500;font-size:12px;padding:9px 6px;border-bottom:1px solid var(--line)}
+  td{padding:9px 6px;border-bottom:1px solid var(--line)}
+  tr.self td{background:var(--accent-soft)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Voter Roll Search &mdash; 77 Rajajinagar (2002)</h1>
+  <div class="sub" id="sub">Loading database&hellip;</div>
+  <div class="searchbar">
+    <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+    <input id="q" type="search" autocomplete="off" placeholder="Search a name in English — e.g. Krishnamurthy, Nagaratna, Gowda…" disabled>
+  </div>
+  <div class="filters">
+    <select id="part"><option value="">All parts</option></select>
+    <input id="house" class="mini" placeholder="House #">
+    <select id="sex"><option value="">Any sex</option><option value="M">Male</option><option value="F">Female</option></select>
+    <span class="lbl">Age</span>
+    <input id="amin" class="mini" placeholder="min" inputmode="numeric">
+    <input id="amax" class="mini" placeholder="max" inputmode="numeric">
+    <button class="reset" id="reset">Clear</button>
+  </div>
+</div></header>
+
+<div id="banner"></div>
+<main><div class="count" id="count"></div><div id="list"></div></main>
+
+<dialog id="dlg">
+  <div class="dh"><div><h2 id="dt">Household</h2><span id="ds"></span></div><button class="x" id="dx">&times;</button></div>
+  <div class="db"><table><thead><tr>
+    <th>#</th><th>Name</th><th>Relation</th><th>Relative</th><th>Sex</th><th>Age</th><th>Voter ID</th>
+  </tr></thead><tbody id="dbody"></tbody></table></div>
+</dialog>
+
+<script src="vendor/sql-wasm.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const LIMIT = 300, CAND = 4000;
+let db = null;
+
+const FOLD = [["ph","f"],["th","t"],["dh","d"],["bh","b"],["gh","g"],["kh","k"],
+              ["chh","ch"],["sh","s"],["ee","i"],["oo","u"],["ow","au"],["ou","au"],
+              ["aa","a"],["w","v"],["y","i"],["z","j"],["x","ks"]];
+function key(s){
+  s=(s||"").toLowerCase();
+  for(const [a,b] of FOLD) s=s.split(a).join(b);
+  s=s.replace(/[^a-z0-9 ]/g,"").replace(/(.)\1+/g,"$1");
+  return s.replace(/\s+/g," ").trim();
+}
+function ed(a,b,max){
+  if(Math.abs(a.length-b.length)>max) return max+1;
+  let prev=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){
+    const cur=[i]; let best=i;
+    for(let j=1;j<=b.length;j++){
+      const v=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+      cur[j]=v; if(v<best) best=v;
+    }
+    if(best>max) return max+1; prev=cur;
+  }
+  return prev[b.length];
+}
+function score(r,q,qk){
+  const n=r.name_en||"", nk=r.name_key||"";
+  if(!n) return 0;
+  if(n===q||nk===qk) return 1000;
+  if(n.startsWith(q)||nk.startsWith(qk)) return 800-n.length;
+  if(n.includes(q)||nk.includes(qk)) return 600-n.length;
+  const nj=nk.replace(/ /g,""), qj=qk.replace(/ /g,"");
+  if(qj&&nj.includes(qj)) return 590-n.length;
+  let best=0;
+  for(const t of nk.split(" ")){
+    if(!t) continue;
+    if(t===qk) best=Math.max(best,700);
+    else if(t.startsWith(qk)) best=Math.max(best,560);
+    else{ const tol=qk.length<=4?1:(qk.length<=7?2:3); const d=ed(t,qk,tol);
+      if(d<=tol) best=Math.max(best,420-d*60); }
+  }
+  if(best) return best;
+  const tol=qk.length<=4?1:(qk.length<=7?2:3), d=ed(nk,qk,tol);
+  if(d<=tol) return 300-d*60;
+  if((r.rel_name_key||"").includes(qk)) return 120;
+  return 0;
+}
+const esc=s=>(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const title=s=>(s||"").replace(/\b[a-z]/g,c=>c.toUpperCase());
+function hl(text,q){
+  if(!q||!text) return esc(text);
+  const i=text.toLowerCase().indexOf(q);
+  if(i<0) return esc(text);
+  return esc(text.slice(0,i))+"<mark>"+esc(text.slice(i,i+q.length))+"</mark>"+esc(text.slice(i+q.length));
+}
+
+/* map a sql.js result to row objects */
+function rowsFrom(res){
+  if(!res.length) return [];
+  const cols=res[0].columns, out=[];
+  for(const v of res[0].values){ const o={}; cols.forEach((c,i)=>o[c]=v[i]); out.push(o); }
+  return out;
+}
+
+function run(){
+  if(!db) return;
+  const qraw=$("q").value.trim().toLowerCase();
+  const q=qraw.replace(/[^a-z0-9 ]/g,""), qk=key(q);
+  const part=$("part").value, house=$("house").value.trim(), sex=$("sex").value;
+  const amin=parseInt($("amin").value,10), amax=parseInt($("amax").value,10);
+
+  const where=[], args=[];
+  if(part){ where.push("part=?"); args.push(+part); }
+  if(house){ where.push("house=?"); args.push(house); }
+  if(sex){ where.push("sex=?"); args.push(sex); }
+  if(!isNaN(amin)){ where.push("age>=?"); args.push(amin); }
+  if(!isNaN(amax)){ where.push("age<=?"); args.push(amax); }
+  if(q){
+    // space-insensitive substring match; name_sk (vowel-collapsed) widens to
+    // catch vowel variants like Mohammed/Mohammad. JS score() re-ranks precisely.
+    const like="%"+qk.replace(/ /g,"")+"%";
+    const sk="%"+qk.replace(/[eiou]/g,"a").replace(/(.)\1+/g,"$1").replace(/ /g,"")+"%";
+    where.push("(name_ns LIKE ? OR rel_ns LIKE ? OR name_sk LIKE ?)");
+    args.push(like, like, sk);
+  }
+  const clause=where.length?("WHERE "+where.join(" AND ")):"";
+  const order=q?`LIMIT ${CAND}`:`ORDER BY part,serial LIMIT ${LIMIT}`;
+  let res;
+  try{ res=db.exec(`SELECT part,serial,house,name_kn,name_en,name_key,relation,
+      rel_name_en,rel_name_key,sex,age,epic,section_en FROM voters ${clause} ${order}`, args); }
+  catch(e){ $("count").textContent="Query error: "+e.message; return; }
+
+  let out=rowsFrom(res);
+  if(q){
+    // LIKE folds spaces out of the key; re-key here so scoring matches
+    out=out.map(r=>[score(r,q,qk),r]).filter(a=>a[0]>0)
+           .sort((a,b)=>b[0]-a[0]||(a[1].name_en>b[1].name_en?1:-1)).map(a=>a[1]);
+  }
+  render(out, q);
+}
+
+function render(out,q){
+  $("count").innerHTML = out.length
+    ? `<b>${out.length.toLocaleString()}</b> ${out.length===1?"person":"people"}`+
+      (out.length>LIMIT?` &middot; showing first ${LIMIT}`:"") : "";
+  const list=$("list");
+  if(!out.length){ list.innerHTML=`<div class="empty">No matches.${q?" Try fewer letters, or a different spelling.":""}</div>`; return; }
+  list.innerHTML=out.slice(0,LIMIT).map(r=>{
+    const rel=r.relation?`${r.relation}: <b>${esc(title(r.rel_name_en))||"&mdash;"}</b>`:"";
+    return `<div class="card" data-p="${r.part}" data-h="${esc(String(r.house||""))}" data-s="${r.serial}">
+      <div><div class="nm">${hl(title(r.name_en),q)||"<i>(name unreadable)</i>"}
+        <span class="kn">${esc(r.name_kn)}</span></div>
+      <div class="meta">${rel}${rel&&r.section_en?" &middot; ":""}${esc(title(r.section_en))}</div></div>
+      <div class="tags">
+        ${r.sex?`<span class="tag">${r.sex==="M"?"Male":"Female"}</span>`:""}
+        ${r.age?`<span class="tag">Age ${r.age}</span>`:""}
+        ${r.house?`<span class="tag">House ${esc(String(r.house))}</span>`:""}
+        <span class="tag">Part ${r.part} &middot; #${r.serial}</span>
+      </div></div>`;
+  }).join("");
+}
+
+$("list").addEventListener("click",e=>{
+  const c=e.target.closest(".card"); if(!c||!db) return;
+  const part=+c.dataset.p, house=c.dataset.h, serial=+c.dataset.s;
+  if(!house) return;
+  const fam=rowsFrom(db.exec(
+    `SELECT serial,name_kn,name_en,relation,rel_name_en,sex,age,epic
+     FROM voters WHERE part=? AND house=? ORDER BY serial`,[part,house]));
+  $("dt").textContent=`House ${house}`;
+  $("ds").textContent=`Part ${part} · ${fam.length} ${fam.length===1?"person":"people"} registered`;
+  $("dbody").innerHTML=fam.map(r=>`
+    <tr class="${r.serial===serial?"self":""}">
+      <td>${r.serial}</td>
+      <td><b>${esc(title(r.name_en))||"&mdash;"}</b><br><span style="color:var(--muted)">${esc(r.name_kn)}</span></td>
+      <td>${esc(r.relation)}</td><td>${esc(title(r.rel_name_en))}</td>
+      <td>${r.sex||""}</td><td>${r.age||""}</td><td>${esc(r.epic||"")}</td></tr>`).join("");
+  $("dlg").showModal();
+});
+$("dx").onclick=()=>$("dlg").close();
+$("dlg").addEventListener("click",e=>{ if(e.target===$("dlg")) $("dlg").close(); });
+
+/* ---- boot ---- */
+function banner(msg,cls){ $("banner").innerHTML=`<div class="banner ${cls||''}">${msg}</div>`; }
+
+async function boot(){
+  // Opened by double-clicking the file? Browsers block loading the .db/.wasm from
+  // file:// -- tell the user how to launch it properly instead of hanging forever.
+  if(location.protocol==="file:"){
+    banner(`This page was opened directly from a folder, so the browser won't load
+      the database.<br><br><b>Close this tab and double-click <code>start.bat</code></b>
+      (in the voterdb folder) instead — it opens the site the right way at
+      <code>http://localhost:8000</code>.`,"err");
+    $("sub").textContent="Not launched via start.bat.";
+    return;
+  }
+  try{
+    $("sub").textContent="Loading database (60 MB, first load takes a few seconds)…";
+    const SQL=await initSqlJs({locateFile:f=>"vendor/"+f});
+    const buf=await fetch("voters.db").then(r=>{ if(!r.ok) throw new Error("HTTP "+r.status); return r.arrayBuffer(); });
+    db=new SQL.Database(new Uint8Array(buf));
+    const meta={}; rowsFrom(db.exec("SELECT k,v FROM meta")).forEach(r=>meta[r.k]=r.v);
+    const parts=(meta.parts||"").split(",").filter(Boolean);
+    $("part").innerHTML='<option value="">All parts</option>'+
+      parts.map(p=>`<option value="${p}">Part ${p}</option>`).join("");
+    $("sub").innerHTML=`${(+meta.rows).toLocaleString()} electors &middot; ${parts.length} parts `+
+      `&middot; Bangalore South &middot; <span style="color:var(--muted)">OCR-extracted from the scanned Kannada rolls · built ${meta.built||""}</span>`;
+    $("q").disabled=false; $("q").focus();
+    let timer; const debounced=()=>{ clearTimeout(timer); timer=setTimeout(run,140); };
+    ["q","house","amin","amax"].forEach(id=>$(id).addEventListener("input",debounced));
+    ["part","sex"].forEach(id=>$(id).addEventListener("change",run));
+    $("reset").onclick=()=>{["q","house","amin","amax"].forEach(i=>$(i).value="");$("part").value="";$("sex").value="";run();$("q").focus();};
+    run();
+  }catch(e){
+    banner(`Could not load the database (<b>${esc(e.message)}</b>).<br>
+      Open this site through <b>start.bat</b> (a local server) — browsers block loading
+      the <code>.db</code> file directly from a folder. See the README.`,"err");
+    $("sub").textContent="Database not loaded.";
+  }
+}
+boot();
+</script>
+</body>
+</html>
